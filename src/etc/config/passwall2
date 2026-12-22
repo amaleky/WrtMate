@@ -15,23 +15,17 @@ config shunt_rules 'Direct'
 	option remarks 'Direct'
 	option network 'tcp,udp'
 	option domain_list 'geosite:riot
+geosite:activision-blizzard
 geosite:category-ir
 geosite:apple-update
 geosite:category-game-platforms-download
 domain:ir
 domain:lmstudio.ai
 domain:meet.google.com
-domain:dl.playstation.net
 domain:update.playstation.net
 domain:myqcloud.com
 domain:qq.com
-domain:activisionblizzard.com
-domain:activision.com
-domain:demonware.net
-domain:callofduty.com
-domain:callofdutyleague.com
 domain:codmwest.com
-domain:appsflyersdk.com
 domain:isaco.app
 domain:indllserver.info'
 	option ip_list 'geoip:ir
