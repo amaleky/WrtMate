@@ -153,7 +153,8 @@ geo_update() {
 
 passwall() {
   info "passwall"
-  RELEASES="$(curl -s -L "https://api.github.com/repos/Openwrt-Passwall/openwrt-passwall2/releases/latest")"
+  RELEASES="$(curl -s -L "https://api.github.com/repos/Openwrt-Passwall/openwrt-passwall2/releases")"
+
   REMOTE_VERSION="$(echo "$RELEASES" | jq -r '.tag_name')"
   LOCAL_VERSION="$(cat "/root/.cache/.passwall_version" 2>/dev/null || echo 'none')"
 
@@ -161,7 +162,8 @@ passwall() {
     apk del dnsmasq luci-app-passwall 2>/dev/null || true
     ensure_packages "dnsmasq-full kmod-nft-socket kmod-nft-tproxy binutils"
 
-    curl -L -o "/tmp/packages.zip" "$(echo "$RELEASES" | jq -r ".assets[].browser_download_url | select(endswith(\"packages_apk_$(grep DISTRIB_ARCH /etc/openwrt_release | cut -d"'" -f2).zip\"))" | head -n1)" || error "Failed to download passwall packages."
+    ARCH="$(grep DISTRIB_ARCH /etc/openwrt_release | cut -d"'" -f2)"
+    curl -L -o "/tmp/packages.zip" "$(echo "$RELEASES" | jq -r '.[] | .assets[].browser_download_url' | grep "packages_apk_${ARCH}.zip" | head -n1)" || error "Failed to download passwall packages."
     unzip -o "/tmp/packages.zip" -d "/tmp/passwall" >/dev/null 2>&1
     rm -f "/tmp/packages.zip"
     for pkg in /tmp/passwall/*.apk;
@@ -169,7 +171,7 @@ passwall() {
       rm -f "$pkg"
     done
 
-    curl -L -o "/tmp/passwall.apk" "$(echo "$RELEASES" | jq -r '.assets[].browser_download_url | select(contains("luci-app-passwall2-") and endswith(".apk"))' | head -n1)" || error "Failed to download passwall package."
+    curl -L -o "/tmp/passwall.apk" "$(echo "$RELEASES" | jq -r '.[] | .assets[].browser_download_url | select(contains("luci-app-passwall2-") and endswith(".apk"))' | head -n1)" || error "Failed to download passwall package."
     apk add --allow-untrusted "/tmp/passwall.apk" || error "Failed to install Passwall."
     rm -f "/tmp/passwall.apk"
 
@@ -206,8 +208,8 @@ main() {
   psiphon
   server_less
   url_test
-  geo_update
   passwall
+  geo_update
   ssh_proxy
   if confirm "Do you want to install tor?"; then
     tor

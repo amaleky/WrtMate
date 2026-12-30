@@ -129,9 +129,9 @@ config global
 	option remote_dns_query_strategy 'UseIPv4'
 	option remote_dns_detour 'remote'
 	option dns_hosts 'cloudflare-dns.com 1.1.1.1'
-	option log_node '1'
+	option log_node '0'
 	option loglevel 'error'
-	option dns_redirect '1'
+	option dns_redirect '0'
 	option node_socks_bind_local '0'
 
 config global_haproxy
